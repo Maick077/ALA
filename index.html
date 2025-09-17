@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Pedidos - Garçom</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #64748b;
+            --success-color: #16a34a;
+            --warning-color: #d97706;
+            --danger-color: #dc2626;
+            --light-color: #f8fafc;
+            --dark-color: #1e293b;
+            --border-color: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body {
+            background-color: #f1f5f9;
+            color: var(--dark-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        header {
+            background-color: white;
+            box-shadow: var(--shadow);
+            padding: 1rem;
+            margin-bottom: 2rem;
+            border-radius: 8px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            justify-content: center;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            background-color: white;
+            color: var(--secondary-color);
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid var(--border-color);
+        }
+
+        .filter-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .filter-btn:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .new-order-btn {
+            display: block;
+            width: 100%;
+            padding: 1rem;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 2rem;
+            transition: background-color 0.2s;
+        }
+
+        .new-order-btn:hover {
+            background-color: #1d4ed8;
+        }
+
+        .orders-list {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .order-card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .order-table {
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .order-customer {
+            color: var(--secondary-color);
+            font-style: italic;
+        }
+
+        .order-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .status-open {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-delivered {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        .status-paid {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        .order-items {
+            margin-bottom: 1rem;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .item-quantity {
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+
+        .item-notes {
+            font-size: 0.9rem;
+            color: var(--secondary-color);
+            margin-top: 0.25rem;
+        }
+
+        .order-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: opacity 0.2s;
+        }
+
+        .action-btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-delivered {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .btn-paid {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-edit {
+            background-color: var(--warning-color);
+            color: white;
+        }
+
+        .btn-delete {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+
+        .modal {
+            background-color: white;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow);
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--secondary-color);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        .items-container {
+            margin: 1.5rem 0;
+        }
+
+        .item-form {
+            background-color: #f8fafc;
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .add-item-btn {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-bottom: 1rem;
+        }
+
+        .remove-item-btn {
+            background-color: var(--danger-color);
+            color: white;
+            border: none;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 0.5rem;
+        }
+
+        .modal-footer {
+            padding: 1.5rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+
+        .cancel-btn {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .save-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--secondary-color);
+        }
+
+        @media (max-width: 768px) {
+            .order-actions {
+                flex-direction: column;
+            }
+            
+            .action-btn {
+                width: 100%;
+            }
+            
+            .filters {
+                flex-direction: column;
+            }
+            
+            .filter-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Sistema de Pedidos</h1>
+        </header>
+
+        <div class="filters">
+            <button class="filter-btn active" data-filter="all">Todos</button>
+            <button class="filter-btn" data-filter="open">Abertos</button>
+            <button class="filter-btn" data-filter="delivered">Entregues</button>
+            <button class="filter-btn" data-filter="paid">Pagos</button>
+        </div>
+
+        <button class="new-order-btn" id="newOrderBtn">Novo Pedido</button>
+
+        <div class="orders-list" id="ordersList">
+            <!-- Pedidos serão carregados aqui -->
+        </div>
+    </div>
+
+    <!-- Modal para Novo Pedido -->
+    <div class="modal-overlay" id="orderModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">Novo Pedido</h2>
+                <button class="close-modal" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="orderForm">
+                    <input type="hidden" id="orderId">
+                    
+                    <div class="form-group">
+                        <label for="customerName">Nome do Cliente (opcional)</label>
+                        <input type="text" id="customerName" placeholder="Nome do cliente">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="tableNumber">Número da Mesa *</label>
+                        <input type="text" id="tableNumber" required placeholder="Número ou nome da mesa">
+                    </div>
+                    
+                    <h3>Itens do Pedido</h3>
+                    <div class="items-container" id="itemsContainer">
+                        <!-- Itens serão adicionados aqui -->
+                    </div>
+                    
+                    <button type="button" class="add-item-btn" id="addItemBtn">+ Adicionar Item</button>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="cancel-btn" id="cancelBtn">Cancelar</button>
+                <button type="button" class="save-btn" id="saveBtn">Salvar Pedido</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variáveis globais
+        let orders = [];
+        let currentFilter = 'all';
+        let editingOrderId = null;
+
+        // Elementos DOM
+        const ordersList = document.getElementById('ordersList');
+        const orderModal = document.getElementById('orderModal');
+        const orderForm = document.getElementById('orderForm');
+        const itemsContainer = document.getElementById('itemsContainer');
+        const modalTitle = document.getElementById('modalTitle');
+        const orderIdInput = document.getElementById('orderId');
+
+        // Botões
+        const newOrderBtn = document.getElementById('newOrderBtn');
+        const closeModal = document.getElementById('closeModal');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const saveBtn = document.getElementById('saveBtn');
+        const addItemBtn = document.getElementById('addItemBtn');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', () => {
+            loadOrders();
+            renderOrders();
+            setupEventListeners();
+        });
+
+        // Configurar event listeners
+        function setupEventListeners() {
+            newOrderBtn.addEventListener('click', openNewOrderModal);
+            closeModal.addEventListener('click', closeOrderModal);
+            cancelBtn.addEventListener('click', closeOrderModal);
+            saveBtn.addEventListener('click', saveOrder);
+            addItemBtn.addEventListener('click', addItemForm);
+            
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const filter = btn.dataset.filter;
+                    setFilter(filter);
+                });
+            });
+            
+            // Fechar modal clicando fora
+            orderModal.addEventListener('click', (e) => {
+                if (e.target === orderModal) {
+                    closeOrderModal();
+                }
+            });
+        }
+
+        // Carregar pedidos do localStorage
+        function loadOrders() {
+            const storedOrders = localStorage.getItem('waiterOrders');
+            if (storedOrders) {
+                orders = JSON.parse(storedOrders);
+            }
+        }
+
+        // Salvar pedidos no localStorage
+        function saveOrders() {
+            localStorage.setItem('waiterOrders', JSON.stringify(orders));
+        }
+
+        // Definir filtro atual
+        function setFilter(filter) {
+            currentFilter = filter;
+            
+            // Atualizar botões de filtro
+            filterBtns.forEach(btn => {
+                if (btn.dataset.filter === filter) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            
+            renderOrders();
+        }
+
+        // Renderizar lista de pedidos
+        function renderOrders() {
+            ordersList.innerHTML = '';
+            
+            if (orders.length === 0) {
+                ordersList.innerHTML = `
+                    <div class="empty-state">
+                        <h3>Nenhum pedido encontrado</h3>
+                        <p>Clique em "Novo Pedido" para começar</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const filteredOrders = orders.filter(order => {
+                if (currentFilter === 'all') return true;
+                return order.status === currentFilter;
+            });
+            
+            if (filteredOrders.length === 0) {
+                ordersList.innerHTML = `
+                    <div class="empty-state">
+                        <h3>Nenhum pedido ${getFilterText()} encontrado</h3>
+                    </div>
+                `;
+                return;
+            }
+            
+            filteredOrders.forEach(order => {
+                const orderElement = createOrderElement(order);
+                ordersList.appendChild(orderElement);
+            });
+        }
+
+        // Obter texto do filtro para exibição
+        function getFilterText() {
+            switch(currentFilter) {
+                case 'open': return 'aberto';
+                case 'delivered': return 'entregue';
+                case 'paid': return 'pago';
+                default: return '';
+            }
+        }
+
+        // Criar elemento HTML para um pedido
+        function createOrderElement(order) {
+            const orderElement = document.createElement('div');
+            orderElement.className = 'order-card';
+            
+            const statusClass = `status-${order.status}`;
+            const statusText = getStatusText(order.status);
+            
+            let itemsHtml = '';
+            order.items.forEach(item => {
+                itemsHtml += `
+                    <div class="order-item">
+                        <div>
+                            <span class="item-quantity">${item.quantity}x</span>
+                            <span>${item.name}</span>
+                            ${item.notes ? `<div class="item-notes">${item.notes}</div>` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            orderElement.innerHTML = `
+                <div class="order-header">
+                    <div>
+                        <div class="order-table">Mesa ${order.tableNumber}</div>
+                        ${order.customerName ? `<div class="order-customer">${order.customerName}</div>` : ''}
+                    </div>
+                    <span class="order-status ${statusClass}">${statusText}</span>
+                </div>
+                
+                <div class="order-items">
+                    ${itemsHtml}
+                </div>
+                
+                <div class="order-actions">
+                    ${order.status === 'open' ? `
+                        <button class="action-btn btn-delivered" data-action="delivered" data-id="${order.id}">Marcar Entregue</button>
+                    ` : ''}
+                    
+                    ${order.status === 'delivered' ? `
+                        <button class="action-btn btn-paid" data-action="paid" data-id="${order.id}">Marcar Pago</button>
+                    ` : ''}
+                    
+                    <button class="action-btn btn-edit" data-action="edit" data-id="${order.id}">Editar</button>
+                    <button class="action-btn btn-delete" data-action="delete" data-id="${order.id}">Excluir</button>
+                </div>
+            `;
+            
+            // Adicionar event listeners aos botões
+            const actionBtns = orderElement.querySelectorAll('.action-btn');
+            actionBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const action = btn.dataset.action;
+                    const id = btn.dataset.id;
+                    
+                    switch(action) {
+                        case 'delivered':
+                            updateOrderStatus(id, 'delivered');
+                            break;
+                        case 'paid':
+                            updateOrderStatus(id, 'paid');
+                            break;
+                        case 'edit':
+                            editOrder(id);
+                            break;
+                        case 'delete':
+                            deleteOrder(id);
+                            break;
+                    }
+                });
+            });
+            
+            return orderElement;
+        }
+
+        // Obter texto do status
+        function getStatusText(status) {
+            switch(status) {
+                case 'open': return 'Aberto';
+                case 'delivered': return 'Entregue';
+                case 'paid': return 'Pago';
+                default: return '';
+            }
+        }
+
+        // Atualizar status do pedido
+        function updateOrderStatus(id, status) {
+            const orderIndex = orders.findIndex(order => order.id === id);
+            if (orderIndex !== -1) {
+                orders[orderIndex].status = status;
+                saveOrders();
+                renderOrders();
+            }
+        }
+
+        // Editar pedido
+        function editOrder(id) {
+            const order = orders.find(order => order.id === id);
+            if (order) {
+                editingOrderId = id;
+                modalTitle.textContent = 'Editar Pedido';
+                orderIdInput.value = id;
+                
+                // Preencher formulário
+                document.getElementById('customerName').value = order.customerName || '';
+                document.getElementById('tableNumber').value = order.tableNumber;
+                
+                // Limpar itens existentes
+                itemsContainer.innerHTML = '';
+                
+                // Adicionar itens do pedido
+                order.items.forEach((item, index) => {
+                    addItemForm(item, index);
+                });
+                
+                // Abrir modal
+                orderModal.style.display = 'flex';
+            }
+        }
+
+        // Excluir pedido
+        function deleteOrder(id) {
+            if (confirm('Tem certeza que deseja excluir este pedido?')) {
+                orders = orders.filter(order => order.id !== id);
+                saveOrders();
+                renderOrders();
+            }
+        }
+
+        // Abrir modal para novo pedido
+        function openNewOrderModal() {
+            editingOrderId = null;
+            modalTitle.textContent = 'Novo Pedido';
+            orderForm.reset();
+            itemsContainer.innerHTML = '';
+            orderIdInput.value = '';
+            addItemForm(); // Adicionar um item vazio por padrão
+            orderModal.style.display = 'flex';
+        }
+
+        // Fechar modal
+        function closeOrderModal() {
+            orderModal.style.display = 'none';
+        }
+
+        // Adicionar formulário de item
+        function addItemForm(itemData = null, index = null) {
+            const itemId = index !== null ? index : Date.now();
+            const itemDiv = document.createElement('div');
+            itemDiv.className = 'item-form';
+            itemDiv.innerHTML = `
+                <div class="form-group">
+                    <label>Nome do Item</label>
+                    <input type="text" class="item-name" value="${itemData ? itemData.name : ''}" placeholder="Nome do item" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Quantidade</label>
+                    <input type="number" class="item-quantity" value="${itemData ? itemData.quantity : 1}" min="1" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Observações (opcional)</label>
+                    <textarea class="item-notes" placeholder="Observações sobre o item">${itemData ? itemData.notes : ''}</textarea>
+                </div>
+                
+                <button type="button" class="remove-item-btn" data-id="${itemId}">Remover Item</button>
+            `;
+            
+            itemsContainer.appendChild(itemDiv);
+            
+            // Adicionar event listener para remover item
+            const removeBtn = itemDiv.querySelector('.remove-item-btn');
+            removeBtn.addEventListener('click', () => {
+                if (itemsContainer.children.length > 1) {
+                    itemDiv.remove();
+                } else {
+                    alert('O pedido deve ter pelo menos um item.');
+                }
+            });
+        }
+
+        // Salvar pedido
+        function saveOrder() {
+            // Validar mesa
+            const tableNumber = document.getElementById('tableNumber').value.trim();
+            if (!tableNumber) {
+                alert('Por favor, informe o número da mesa.');
+                return;
+            }
+            
+            // Coletar dados dos itens
+            const itemForms = itemsContainer.querySelectorAll('.item-form');
+            const items = [];
+            
+            for (const form of itemForms) {
+                const name = form.querySelector('.item-name').value.trim();
+                const quantity = parseInt(form.querySelector('.item-quantity').value);
+                const notes = form.querySelector('.item-notes').value.trim();
+                
+                if (!name) {
+                    alert('Por favor, informe o nome de todos os itens.');
+                    return;
+                }
+                
+                if (isNaN(quantity) || quantity < 1) {
+                    alert('Por favor, informe uma quantidade válida para todos os itens.');
+                    return;
+                }
+                
+                items.push({
+                    name,
+                    quantity,
+                    notes
+                });
+            }
+            
+            // Coletar outros dados
+            const customerName = document.getElementById('customerName').value.trim();
+            const orderId = orderIdInput.value;
+            
+            if (orderId) {
+                // Editar pedido existente
+                const orderIndex = orders.findIndex(order => order.id === orderId);
+                if (orderIndex !== -1) {
+                    orders[orderIndex] = {
+                        ...orders[orderIndex],
+                        customerName: customerName || null,
+                        tableNumber,
+                        items
+                    };
+                }
+            } else {
+                // Criar novo pedido
+                const newOrder = {
+                    id: Date.now().toString(),
+                    customerName: customerName || null,
+                    tableNumber,
+                    items,
+                    status: 'open',
+                    createdAt: new Date().toISOString()
+                };
+                
+                orders.unshift(newOrder);
+            }
+            
+            // Salvar e atualizar
+            saveOrders();
+            renderOrders();
+            closeOrderModal();
+            
+            // Mostrar mensagem de sucesso
+            alert(`Pedido ${orderId ? 'atualizado' : 'criado'} com sucesso!`);
+        }
+    </script>
+</body>
+</html>
